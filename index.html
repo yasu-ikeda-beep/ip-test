@@ -1,0 +1,68 @@
+<!DOCTYPE html>
+<html lang="ja">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0">
+    <title>IPアドレス確認</title>
+    <style>
+        /* 見やすくするための簡単なデザイン */
+        body {
+            font-family: sans-serif;
+            padding: 20px;
+            color: #333;
+        }
+        .ip-display-box {
+            background-color: #f8f9fa;
+            border: 1px solid #ddd;
+            padding: 15px 20px;
+            border-radius: 8px;
+            display: inline-block;
+            font-size: 1.1em;
+        }
+        .error-message {
+            color: #d9534f;
+            font-weight: bold;
+        }
+    </style>
+</head>
+<body>
+
+    <h2>アクセス情報の確認</h2>
+    
+    <div class="ip-display-box" id="result-box">
+        あなたのIPアドレスは、<span id="ip-address">取得中...</span>です。
+    </div>
+
+    <script>
+        // ipifyのAPIエンドポイント（JSON形式）
+        const apiUrl = 'https://api.ipify.org?format=json';
+
+        // 表示を書き換えるためのHTML要素を取得
+        const ipAddressElement = document.getElementById('ip-address');
+        const resultBoxElement = document.getElementById('result-box');
+
+        // fetchメソッドでAPIにアクセス
+        fetch(apiUrl)
+            .then(response => {
+                // 通信が成功したかチェック
+                if (!response.ok) {
+                    throw new Error('APIサーバーからの応答がありませんでした。');
+                }
+                // 結果をJSONとして解析
+                return response.json();
+            })
+            .then(data => {
+                // 取得したIPアドレス（data.ip）をHTMLに挿入
+                ipAddressElement.textContent = data.ip;
+                // 万が一文字化けやレイアウト崩れを防ぐため、念のため太字にするなどの装飾も可能
+                ipAddressElement.style.fontWeight = 'bold';
+            })
+            .catch(error => {
+                // エラー発生時の処理
+                console.error('IPアドレスの取得エラー:', error);
+                resultBoxElement.innerHTML = '<span class="error-message">IPアドレスの取得に失敗しました。広告ブロッカーなどが原因の可能性があります。</span>';
+            });
+    </script>
+
+</body>
+</html>
